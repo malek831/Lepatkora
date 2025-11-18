@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لعبة كرة قدم مع حارس AI</title>
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: green;
+    touch-action: none;
+  }
+  #field {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    background: green;
+  }
+  #player {
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    background: blue;
+    border-radius: 50%;
+    left: 50%;
+    top: 70%;
+    transform: translate(-50%, -50%);
+  }
+  #ball {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    background: white;
+    border-radius: 50%;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+  #goal {
+    position: absolute;
+    width: 100px;
+    height: 50px;
+    border: 3px solid yellow;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  #score {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    font-size: 24px;
+    color: white;
+  }
+  #keeper {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    background: red;
+    border-radius: 50%;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+</style>
+</head>
+<body>
+
+<div id="field">
+  <div id="player"></div>
+  <div id="ball"></div>
+  <div id="goal"></div>
+  <div id="score">الأهداف: 0</div>
+  <div id="keeper"></div>
+</div>
+
+<script>
+  const player = document.getElementById("player");
+  const ball = document.getElementById("ball");
+  const goal = document.getElementById("goal");
+  const scoreText = document.getElementById("score");
+  const keeper = document.getElementById("keeper");
+  let score = 0;
+
+  // تحريك اللاعب باللمس
+  let touchStartX, touchStartY;
+  document.addEventListener("touchstart", (e) => {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  });
+
+  document.addEventListener("touchmove", (e) => {
+    e.preventDefault();
+    let touchX = e.touches[0].clientX;
+    let touchY = e.touches[0].clientY;
+    player.style.left = touchX + "px";
+    player.style.top = touchY + "px";
+    checkCollision();
+  });
+
+  // حركة الحارس AI
+  let keeperDirection = 1; // 1 = يمين، -1 = شمال
+  function moveKeeper() {
+    let keeperLeft = keeper.offsetLeft;
+    if (keeperLeft <= 0) keeperDirection = 1;
+    if (keeperLeft + keeper.offsetWidth >= window.innerWidth) keeperDirection = -1;
+    keeper.style.left = keeperLeft + keeperDirection * 3 + "px"; // سرعة الحارس
+    requestAnimationFrame(moveKeeper);
+  }
+  moveKeeper();
+
+  // التحقق من الاصطدام
+  function checkCollision() {
+    const playerRect = player.getBoundingClientRect();
+    const ballRect = ball.getBoundingClientRect();
+    const goalRect = goal.getBoundingClientRect();
+    const keeperRect = keeper.getBoundingClientRect();
+
+    // اللاعب يلمس الكرة
+    if (!(playerRect.right < ballRect.left || 
+          playerRect.left > ballRect.right || 
+          playerRect.bottom < ballRect.top || 
+          playerRect.top > ballRect.bottom)) {
+      // الكرة تتحرك للأعلى
+      let ballTop = ball.offsetTop - 10;
+      if (ballTop < 0) ballTop = 0;
+      ball.style.top = ballTop + "px";
+    }
+
+    // الكرة تصطدم بالحارس
+    if (!(ballRect.right < keeperRect.left || 
+          ballRect.left > keeperRect.right || 
+          ballRect.bottom < keeperRect.top || 
+          ballRect.top > keeperRect.bottom)) {
+      // إعادة الكرة للنقطة الأصلية
+      ball.style.top = "50%";
+      ball.style.left = "50%";
+    }
+
+    // الكرة تدخل الهدف
+    if (!(ballRect.right < goalRect.left || 
+          ballRect.left > goalRect.right || 
+          ballRect.bottom < goalRect.top || 
+          ballRect.top > goalRect.bottom)) {
+      score++;
+      scoreText.textContent = "الأهداف: " + score;
+      ball.style.top = "50%";
+      ball.style.left = "50%";
+    }
+  }
+</script>
+
+</body>
+</html>
